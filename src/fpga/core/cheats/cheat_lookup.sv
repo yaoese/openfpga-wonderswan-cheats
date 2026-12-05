@@ -36,7 +36,7 @@ module CODES_RAM (
   localparam ENTRY_W = 1 + 1 + ADDR_WIDTH + DATA_WIDTH + DATA_WIDTH;
 
   // Entry: {valid, compare enable, address, compare, replace}
-  reg [ENTRY_W-1:0] table_ram[2**INDEX_W];
+  (* ramstyle = "no_rw_check" *) reg [ENTRY_W-1:0] table_ram[2**INDEX_W];  // a code write never races a lookup that matters
   reg [ENTRY_W-1:0] q;
 
   reg clearing = 1;
