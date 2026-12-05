@@ -16,6 +16,10 @@ entity SwanTop is
       clk                        : in  std_logic; -- 32Mhz
       clk_ram                    : in  std_logic; -- 96Mhz
       reset_in                   : in  std_logic;
+      -- Cheats mod: MiSTer .gg codes on the CPU read data (clk domain)
+      gg_reset                   : in  std_logic := '0';
+      gg_en                      : in  std_logic := '0';
+      gg_code                    : in  std_logic_vector(128 downto 0) := (others => '0');
       pause_in                   : in  std_logic;
       
       -- rom/sdram
@@ -168,6 +172,17 @@ architecture arch of SwanTop is
    signal cpu_bus_addr           : unsigned(19 downto 0);
    signal cpu_bus_datawrite      : std_logic_vector(15 downto 0);
    signal cpu_bus_dataread       : std_logic_vector(15 downto 0);
+   -- cheats mod
+   signal cheat_addr_hi          : std_logic_vector(19 downto 0);
+   signal cheat_ovr_lo, cheat_ovr_hi   : std_logic;
+   signal cheat_data_lo, cheat_data_hi : std_logic_vector(7 downto 0);
+   component CODES_RAM
+      generic (ADDR_WIDTH : integer := 16; DATA_WIDTH : integer := 8; INDEX_W : integer := 11; REG_OUT : integer := 0);
+      port (clk : in std_logic; reset : in std_logic; enable : in std_logic;
+            addr_in : in std_logic_vector(19 downto 0); data_in : in std_logic_vector(7 downto 0);
+            code : in std_logic_vector(128 downto 0); available : out std_logic;
+            genie_ovr : out std_logic; genie_data : out std_logic_vector(7 downto 0));
+   end component;
 
    -- dma
    signal dma_active             : std_logic;
@@ -431,7 +446,21 @@ begin
    bus_addr      <= dma_bus_addr      when (dma_active = '1' or sdma_active = '1') else cpu_bus_addr;     
    bus_datawrite <= dma_bus_datawrite when (dma_active = '1' or sdma_active = '1') else cpu_bus_datawrite;
    
-   cpu_bus_dataread  <= bus_dataread;
+   -- Cheats mod: two byte tables, one for the byte at the bus address (D7:0) and one
+   -- for the byte after it (D15:8 of a word read)
+   cheat_addr_hi <= std_logic_vector(cpu_bus_addr + 1);
+   icheat_lo : CODES_RAM
+   generic map (ADDR_WIDTH => 20, DATA_WIDTH => 8, INDEX_W => 10, REG_OUT => 0)
+   port map (clk => clk, reset => gg_reset, enable => gg_en, addr_in => std_logic_vector(cpu_bus_addr),
+             data_in => bus_dataread(7 downto 0), code => gg_code, available => open,
+             genie_ovr => cheat_ovr_lo, genie_data => cheat_data_lo);
+   icheat_hi : CODES_RAM
+   generic map (ADDR_WIDTH => 20, DATA_WIDTH => 8, INDEX_W => 10, REG_OUT => 0)
+   port map (clk => clk, reset => gg_reset, enable => gg_en, addr_in => cheat_addr_hi,
+             data_in => bus_dataread(15 downto 8), code => gg_code, available => open,
+             genie_ovr => cheat_ovr_hi, genie_data => cheat_data_hi);
+   cpu_bus_dataread(7 downto 0)  <= cheat_data_lo when cheat_ovr_lo = '1' else bus_dataread(7 downto 0);
+   cpu_bus_dataread(15 downto 8) <= cheat_data_hi when cheat_ovr_hi = '1' else bus_dataread(15 downto 8);
    dma_bus_dataread  <= bus_dataread;
    
    imemorymux : entity work.memorymux

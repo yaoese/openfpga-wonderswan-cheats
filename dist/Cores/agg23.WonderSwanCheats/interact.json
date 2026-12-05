@@ -11,6 +11,17 @@
         "value": 1
       },
       {
+        "name": "Enable Cheats",
+        "id": 15,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "address": "0x500",
+        "writeonly": true,
+        "defaultval": 0,
+        "value": 1
+      },
+      {
         "name": "System Type",
         "id": 10,
         "type": "list",

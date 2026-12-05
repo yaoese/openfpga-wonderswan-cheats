@@ -323,7 +323,7 @@ set_global_assignment -name GENERATE_RBF_FILE ON
 
 # Signal Tap Assignments
 # ======================
-set_global_assignment -name ENABLE_SIGNALTAP ON
+set_global_assignment -name ENABLE_SIGNALTAP OFF
 set_global_assignment -name USE_SIGNALTAP_FILE core/stp1.stp
 
 # Power Estimation Assignments
@@ -777,6 +777,10 @@ set_global_assignment -name SYSTEMVERILOG_FILE core/rtl/ddram.sv
 set_global_assignment -name VHDL_FILE core/rtl/cpu.vhd
 set_global_assignment -name VHDL_FILE core/rtl/bus_savestates.vhd
 set_global_assignment -name SYSTEMVERILOG_FILE core/wonderswan.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/cheats/cheat_lookup.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/cheats/cheat_data_loader.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/cheats/cheat_manager.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/cheats/pocket_cheats.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/sync_fifo.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/sound_i2s.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/data_unloader.sv

@@ -3,6 +3,11 @@ module wonderswan (
     input wire clk_mem_110_592,
 
     input wire reset_n,
+
+    // Cheats mod (clk_sys_36_864)
+    input wire         gg_reset,
+    input wire         gg_en,
+    input wire [128:0] gg_code,
     input wire pll_core_locked,
     input wire external_reset,
 
@@ -303,6 +308,9 @@ module wonderswan (
       .clk     (clk_sys_36_864),
       .clk_ram (clk_mem_110_592),
       .reset_in(reset),
+      .gg_reset(gg_reset),
+      .gg_en(gg_en),
+      .gg_code(gg_code),
       .pause_in(paused),
 
       // rom

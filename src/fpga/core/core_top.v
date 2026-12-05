@@ -776,7 +776,33 @@ module core_top (
       clk_sys_36_864
   );
 
+  // Cheats mod: cheat file slot 12 (0x50000000), menu registers 0x500 / 0x400.
+  wire         cheats_enabled;
+  wire         gg_reset;
+  wire [128:0] gg_code;
+  pocket_cheats #(
+      .MODE_ADDR(32'h00000500),
+      .SWITCH_BASE(32'h00000400),
+      .MAX_CODES(64),
+      .RESET_WAIT(1100)
+  ) cheats (
+      .clk_74a(clk_74a),
+      .clk_sys(clk_sys_36_864),
+      .bridge_wr(bridge_wr),
+      .bridge_endian_little(bridge_endian_little),
+      .bridge_addr(bridge_addr),
+      .bridge_wr_data(bridge_wr_data),
+      .clear(1'b0),
+      .hold(1'b0),
+      .cheats_enabled(cheats_enabled),
+      .gg_reset(gg_reset),
+      .gg_code(gg_code)
+  );
+
   wonderswan wonderswan (
+      .gg_reset(gg_reset),
+      .gg_en(cheats_enabled),
+      .gg_code(gg_code),
       .clk_sys_36_864 (clk_sys_36_864),
       .clk_mem_110_592(clk_mem_110_592),
 
